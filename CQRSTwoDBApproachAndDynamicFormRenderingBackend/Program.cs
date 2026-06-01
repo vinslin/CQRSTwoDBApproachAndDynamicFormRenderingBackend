@@ -15,7 +15,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAngularClient",
         policy =>
         {
-            policy.WithOrigins("http://localhost:4200") // <-- Angular dev server
+            policy.WithOrigins("http://localhost:4200") 
                   .AllowAnyHeader()
                   .AllowAnyMethod();
         });
@@ -36,7 +36,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(typeof(GetFormsQueryHandler).Assembly);
 
 var app = builder.Build();
-
+app.UseCors("AllowAngularClient");
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
