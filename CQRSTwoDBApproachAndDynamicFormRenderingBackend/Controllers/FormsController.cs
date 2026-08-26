@@ -26,6 +26,22 @@ namespace CQRSTwoDBApproachAndDynamicFormRenderingBackend.Controllers
             return Ok(result);
         }
 
+        [HttpGet("getsubmitted")]
+        public async Task<IActionResult> GetSubmittedForms()
+        {
+            var result = await _mediator.Send(new SubmittedFormsQuery());
+
+            return Ok(result);
+        }
+
+        [HttpGet("submitted")]
+        public async Task<IActionResult> SubmittedForms(Guid formGuid)
+        {
+            var result = await _mediator.Send(new GetSubmittedFormQuery(formGuid));
+
+            return Ok(result);
+        }
+
         [HttpGet("{formId}")]
         public async Task<IActionResult> OpenForm( int formId)
         {
@@ -42,5 +58,7 @@ namespace CQRSTwoDBApproachAndDynamicFormRenderingBackend.Controllers
 
             return Ok();
         }
+
+
     }
 }

@@ -1,6 +1,7 @@
 ﻿using CQRSTwoDBApproachAndDynamicFormRenderingBackend.Data;
 using CQRSTwoDBApproachAndDynamicFormRenderingBackend.Dto;
 using CQRSTwoDBApproachAndDynamicFormRenderingBackend.Features.Forms.Queries;
+using Dapper;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,24 +9,29 @@ namespace CQRSTwoDBApproachAndDynamicFormRenderingBackend.Features.Submissions.Q
 {
     public class GetFormsQueryHandler : IRequestHandler<GetFormsQuery, List<FormDto>>
     {
-        private readonly DynamicFormsDbContext _context;
+        private readonly DynamicFormsReadDapperContext _context;
 
-        public GetFormsQueryHandler(DynamicFormsDbContext context)
+        public GetFormsQueryHandler(DynamicFormsReadDapperContext context)
         {
             _context = context;
         }
 
         public async Task<List<FormDto>> Handle( GetFormsQuery request, CancellationToken cancellationToken)
         {
-            return await _context.FormsTables
-                .Where(x => !x.IsDeleted)
-                .Select(x => new FormDto
-                {
-                    FormId = x.FormId,
-                    FormName = x.FormName,
-                    FormType = x.FormType
-                })
-                .ToListAsync();
-        }
+
+            using var connection = _context.CreateReadConnection();
+
+            var sql = @"
+            SELECT
+                FormId,
+                FormName,
+                FormType
+            FROM FormsTable
+            WHERE IsDeleted = 0";
+
+            var result = await connection.QueryAsync<FormDto>(sql);
+
+            return result.ToList();
+       }
     }
 }

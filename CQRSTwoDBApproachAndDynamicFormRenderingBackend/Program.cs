@@ -1,5 +1,3 @@
-
-
 using CQRSTwoDBApproachAndDynamicFormRenderingBackend.Data;
 using CQRSTwoDBApproachAndDynamicFormRenderingBackend.Features.Submissions.QueryHandlers;
 using MediatR;
@@ -25,8 +23,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<DynamicFormsDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("WriteDb")));
 
+builder.Services.AddScoped<DynamicFormsReadDapperContext>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
